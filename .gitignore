@@ -1,0 +1,26 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Local Database (stores private user account hashes)
+users.db
+
+# Large dataset files and model weights (prevents exceeding GitHub's 100MB file size limit)
+*.npy
+*.pkl
+*.keras
+Dataset/
+
+# Uploads & Temp folders (keeps system directories clean)
+uploads/*
+temp/*
+!uploads/.gitkeep
+!temp/.gitkeep
+
+# Environments & IDEs
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+.DS_Store

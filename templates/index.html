@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriVision | AI Crop Disease Detection</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            <span>AgriVision</span>
+        </div>
+        <nav>
+            <a href="{{ url_for('home') }}" class="active">Diagnose</a>
+            <a href="{{ url_for('models_comparison') }}">Models Comparison</a>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout <i class="fa-solid fa-right-from-bracket"></i></a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero-section">
+            <h1>Protect Your Crops with <span>AI Precision</span></h1>
+            <p>Upload a clear photo of a crop leaf, and our advanced machine learning models (ViT, Random Forest, MobileNet) will instantly identify the disease and provide actionable preventive measures.</p>
+        </section>
+
+        <section class="upload-section">
+            <div class="upload-card" id="drop-zone">
+                <form id="upload-form" enctype="multipart/form-data">
+                    <input type="file" id="file-input" name="file" accept="image/jpeg, image/png, image/jpg" hidden>
+                    
+                    <div class="upload-content" id="upload-content">
+                        <div class="upload-icon-container">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <h3>Drag & Drop your image here</h3>
+                        <p>or</p>
+                        <button type="button" class="btn-primary" id="browse-btn">Browse Files</button>
+                        <span class="file-limits">Supports JPG, PNG (Max 5MB)</span>
+                    </div>
+
+                    <div class="preview-container hidden" id="preview-container">
+                        <img id="image-preview" src="#" alt="Image Preview">
+                        <div class="preview-actions">
+                            <button type="button" class="btn-secondary" id="change-img-btn">Change Image</button>
+                            <button type="submit" class="btn-primary" id="analyze-btn">Analyze Crop <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loading-state">
+                <div class="loader">
+                    <svg viewBox="25 25 50 50">
+                        <circle r="20" cy="50" cx="50"></circle>
+                    </svg>
+                </div>
+                <p>Running inferences across multiple models...</p>
+            </div>
+        </section>
+
+        <section class="results-section hidden" id="results-section">
+            <div class="result-header">
+                <h2>Analysis Complete</h2>
+                <button class="btn-outline" id="new-scan-btn"><i class="fa-solid fa-rotate-right"></i> New Scan</button>
+            </div>
+            
+            <div class="result-grid">
+                <!-- Diagnosis Card -->
+                <div class="result-card diagnosis-card">
+                    <div class="card-icon"><i class="fa-solid fa-microscope"></i></div>
+                    <h3>Diagnosis</h3>
+                    <h1 id="pred-disease" class="disease-name text-gradient">Apple Scab</h1>
+                    <div class="confidence-badge">
+                        <i class="fa-solid fa-bullseye"></i> <span id="pred-confidence">98.5</span>% Confidence
+                    </div>
+                    <p id="pred-desc" class="description">A fungal disease that affects apple trees, causing dark, scabby lesions.</p>
+                </div>
+
+                <!-- Preventive Measures Card -->
+                <div class="result-card measures-card">
+                    <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Preventive Measures & Treatment</h3>
+                    <ul class="measures-list" id="measures-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

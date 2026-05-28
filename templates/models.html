@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Analytics - AgriVision</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            <span>AgriVision</span>
+        </div>
+        <nav>
+            <a href="{{ url_for('home') }}">Diagnose</a>
+            <a href="{{ url_for('models_comparison') }}" class="active">Models Comparison</a>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout <i class="fa-solid fa-right-from-bracket"></i></a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero-section" style="margin-bottom: 40px;">
+            <h1>Model <span>Analytics</span></h1>
+            <p>Comprehensive performance comparison of all trained machine learning architectures.</p>
+        </section>
+
+        {% if not models %}
+        <div class="upload-card">
+            <div class="upload-icon-container" style="background: rgba(245, 158, 11, 0.1);">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i>
+            </div>
+            <h3>No Metrics Found</h3>
+            <p>You need to run the model training scripts (`train_traditional_models.py` or `train_vit.py`) before you can see the comparison.</p>
+        </div>
+        {% else %}
+        
+        <!-- Chart Section -->
+        <div class="chart-container" style="background: var(--card-bg); border-radius: 24px; padding: 30px; border: 1px solid var(--border-color); margin-bottom: 40px; backdrop-filter: blur(16px);">
+            <canvas id="metricsChart"></canvas>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-container" style="background: var(--card-bg); border-radius: 24px; overflow: hidden; border: 1px solid var(--border-color); backdrop-filter: blur(16px);">
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th>Model Architecture</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                        <th>AUC-ROC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model in models %}
+                    <tr>
+                        <td class="model-name"><i class="fa-solid fa-microchip"></i> {{ model.model }}</td>
+                        <td>
+                            <div class="metric-bar-container">
+                                <span>{{ "%.2f"|format(model.accuracy * 100) }}%</span>
+                                <div class="metric-bar-bg"><div class="metric-bar fill-acc" style="width: {{ model.accuracy * 100 }}%;"></div></div>
+                            </div>
+                        </td>
+                        <td>{{ "%.4f"|format(model.precision) }}</td>
+                        <td>{{ "%.4f"|format(model.recall) }}</td>
+                        <td>{{ "%.4f"|format(model.f1) }}</td>
+                        <td>{% if model.auc %}{{ "%.4f"|format(model.auc) }}{% else %}N/A{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            // Parse data from Jinja
+            const modelsData = {{ models|tojson|safe }};
+            
+            const labels = modelsData.map(m => m.model);
+            const accuracies = modelsData.map(m => m.accuracy * 100);
+            const f1Scores = modelsData.map(m => m.f1 * 100);
+            const precisions = modelsData.map(m => m.precision * 100);
+            
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Accuracy (%)',
+                            data: accuracies,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'F1 Score (%)',
+                            data: f1Scores,
+                            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Precision (%)',
+                            data: precisions,
+                            backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Performance Metrics by Model',
+                            color: '#f8fafc',
+                            font: { size: 18, family: "'Outfit', sans-serif" }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+        {% endif %}
+    </main>
+</body>
+</html>
